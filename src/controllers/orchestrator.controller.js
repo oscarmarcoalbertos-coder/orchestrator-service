@@ -15,13 +15,21 @@ async function createExecution(req, res) {
 
     } catch (error) {
 
-        if (error.code === 'NOT_IMPLEMENTED') {
-            return res.status(501).json({
+        console.error(error.message);
+
+        // Un microservicio ha tardado demasiado
+        if (error.code === 'UPSTREAM_TIMEOUT') {
+            return res.status(504).json({
                 message: error.message
             });
         }
 
-        console.error(error);
+        // Un microservicio ha fallado o no está disponible
+        if (error.code === 'UPSTREAM_ERROR' || error.code === 'UPSTREAM_UNAVAILABLE') {
+            return res.status(502).json({
+                message: error.message
+            });
+        }
 
         res.status(500).json({
             message: 'Internal server error'
